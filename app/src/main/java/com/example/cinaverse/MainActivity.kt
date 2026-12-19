@@ -11,7 +11,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            CinaVerseTheme {   // حط اسم الثيم اللي في فولدر ui/theme
+            CinaVerseTheme {
                 CinaVerse()
             }
         }

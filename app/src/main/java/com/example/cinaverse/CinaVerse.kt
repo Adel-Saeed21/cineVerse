@@ -1,12 +1,14 @@
 package com.example.cinaverse
 
 import androidx.compose.runtime.Composable
-import com.example.cinaverse.features.welcome.presentation.WelcomeScreen
+import androidx.navigation.compose.rememberNavController
+import com.example.cinaverse.core.navigation.CinaVerseNavHost
 
 @Composable
 fun CinaVerse() {
-    WelcomeScreen(
-        onGetStartedClick = {
-        }
+    val navController = rememberNavController()
+
+    CinaVerseNavHost(
+        navController = navController
     )
 }
