@@ -1,3 +1,5 @@
+package com.example.cinaverse.core.networking
+
 import com.example.cinaverse.core.networking.ApiConstants.BASE_URL
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
