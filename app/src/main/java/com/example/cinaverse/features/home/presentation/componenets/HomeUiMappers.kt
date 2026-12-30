@@ -1,4 +1,6 @@
 package com.example.cinaverse.features.home.presentation.componenets
+
+import com.example.cinaverse.core.networking.ApiConstants
 import com.example.cinaverse.features.home.domain.model.Movie
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -15,6 +17,12 @@ private val Months = listOf(
     "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
     "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
 )
+
+val Movie.posterUrl: String?
+    get() = posterPath?.let { ApiConstants.POSTER_BASE_URL + it }
+
+val Movie.backdropUrl: String?
+    get() = backdropPath?.let { ApiConstants.BACKDROP_BASE_URL + it }
 
 val Movie.year: String
     get() = releaseDate.take(4)
@@ -38,3 +46,12 @@ val Movie.formattedReleaseDate: String
 
 val Movie.votesText: String
     get() = String.format(Locale.US, "%,d votes", voteCount)
+
+fun Movie.toTopRatedItem() = TopRatedItemUi(
+    id = id,
+    title = title,
+    subtitle = listOf(year, genresText(limit = 2)).filter { it.isNotBlank() }.joinToString(" · "),
+    votes = votesText,
+    rating = rating,
+    imageUrl = posterUrl
+)

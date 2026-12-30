@@ -1,7 +1,5 @@
 package com.example.cinaverse.features.home.presentation.componenets
 
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,8 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -36,7 +32,7 @@ data class TopRatedItemUi(
     val subtitle: String,
     val votes: String,
     val rating: Double,
-    @DrawableRes val imageRes: Int
+    val imageUrl: String?
 )
 
 @Composable
@@ -70,10 +66,9 @@ private fun TopRatedRow(item: TopRatedItemUi, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Image(
-            painter = painterResource(id = item.imageRes),
+        MovieImage(
+            url = item.imageUrl,
             contentDescription = item.title,
-            contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(width = 60.dp, height = 90.dp)
                 .clip(RoundedCornerShape(8.dp))

@@ -1,7 +1,5 @@
 package com.example.cinaverse.features.home.presentation.componenets
 
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,8 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -34,7 +30,7 @@ fun UpcomingMovieCard(
     title: String,
     releaseDate: String,   // "JAN 15, 2027"
     genre: String,
-    @DrawableRes imageRes: Int,
+    imageUrl: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -51,10 +47,9 @@ fun UpcomingMovieCard(
                 .clip(shape)
                 .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
         ) {
-            Image(
-                painter = painterResource(id = imageRes),
+            MovieImage(
+                url = imageUrl,
                 contentDescription = title,
-                contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize()
             )
 

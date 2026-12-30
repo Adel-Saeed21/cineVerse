@@ -1,7 +1,5 @@
 package com.example.cinaverse.features.home.presentation.componenets
 
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,15 +21,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.cinaverse.R
 import com.example.cinaverse.ui.theme.CineWhite
 
 @Composable
@@ -40,7 +35,7 @@ fun MoviePosterCard(
     rating: Double,
     year: String,
     genre: String,
-    @DrawableRes imageRes: Int,
+    imageUrl: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     posterWidth: Dp = 130.dp,
@@ -52,7 +47,7 @@ fun MoviePosterCard(
             .clickable(onClick = onClick)
     ) {
         Poster(
-            imageRes = imageRes,
+            imageUrl = imageUrl,
             rating = rating,
             title = title,
             width = posterWidth,
@@ -73,7 +68,7 @@ fun MoviePosterCard(
         Spacer(modifier = Modifier.height(2.dp))
 
         Text(
-            text = "$year · $genre",
+            text = listOf(year, genre).filter { it.isNotBlank() }.joinToString(" · "),
             color = CineWhite.copy(alpha = 0.55f),
             fontSize = 13.sp,
             maxLines = 1,
@@ -84,7 +79,7 @@ fun MoviePosterCard(
 
 @Composable
 private fun Poster(
-    @DrawableRes imageRes: Int,
+    imageUrl: String?,
     rating: Double,
     title: String,
     width: Dp,
@@ -97,11 +92,10 @@ private fun Poster(
             .clip(shape)
             .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
     ) {
-        Image(
-            painter = painterResource(id = imageRes),
+        MovieImage(
+            url = imageUrl,
             contentDescription = title,
             modifier = Modifier.matchParentSize(),
-            contentScale = ContentScale.Crop
         )
 
         RatingBadge(
@@ -145,7 +139,7 @@ private fun MoviePosterCardPreview() {
         rating = 7.9,
         year = "2026",
         genre = "Thriller",
-        imageRes = R.drawable.cinaverse,
+        imageUrl = null,
         onClick = {}
     )
 }

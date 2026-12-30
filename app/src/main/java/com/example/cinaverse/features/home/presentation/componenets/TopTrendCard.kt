@@ -1,7 +1,5 @@
 package com.example.cinaverse.features.home.presentation.componenets
 
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -29,9 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,7 +44,7 @@ fun TopTrendCard(
     rating: Double,
     year: String,
     genres: String,
-    @DrawableRes imageRes: Int,
+    imageUrl: String?,
     onDetailsClick: () -> Unit,
     onBookmarkClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -57,11 +55,10 @@ fun TopTrendCard(
             .height(400.dp)
             .clip(RoundedCornerShape(20.dp))
     ) {
-        Image(
-            painter = painterResource(id = imageRes),
+        MovieImage(
+            url = imageUrl,
             contentDescription = title,
             modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
         )
 
         GradientOverlay(modifier = Modifier.matchParentSize())
@@ -79,7 +76,9 @@ fun TopTrendCard(
                 text = title,
                 color = CineWhite,
                 fontSize = 28.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -238,7 +237,7 @@ private fun TopTrendCardPreview() {
         rating = 8.4,
         year = "2026",
         genres = "Sci-Fi, Drama",
-        imageRes = R.drawable.cinaverse,
+        imageUrl = null,
         onDetailsClick = {},
         onBookmarkClick = {},
         modifier = Modifier.padding(16.dp)

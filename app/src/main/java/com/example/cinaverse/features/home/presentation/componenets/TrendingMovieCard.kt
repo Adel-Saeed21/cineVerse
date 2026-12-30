@@ -1,6 +1,5 @@
 package com.example.cinaverse.features.home.presentation.componenets
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -13,7 +12,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.cinaverse.R
 import com.example.cinaverse.ui.theme.CineWhite
 
 @Composable
@@ -23,7 +21,7 @@ fun TrendingMovieCard(
     rating: Double,
     year: String,
     genre: String,
-    @DrawableRes imageRes: Int,
+    imageUrl: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -40,7 +38,7 @@ fun TrendingMovieCard(
             rating = rating,
             year = year,
             genre = genre,
-            imageRes = imageRes,
+            imageUrl = imageUrl,
             onClick = onClick,
             modifier = Modifier.padding(start = 36.dp)
         )
@@ -70,7 +68,7 @@ private fun TrendingMovieCardPreview() {
         rating = 8.4,
         year = "2026",
         genre = "Sci-Fi",
-        imageRes = R.drawable.cinaverse,
+        imageUrl = null,
         onClick = {}
     )
 }

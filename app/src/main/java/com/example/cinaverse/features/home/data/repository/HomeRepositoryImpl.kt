@@ -5,8 +5,9 @@ import com.example.cinaverse.features.home.data.mapper.toDomain
 import com.example.cinaverse.features.home.domain.enums.TimeWindow
 import com.example.cinaverse.features.home.domain.repository.HomeIRepository
 import kotlin.coroutines.cancellation.CancellationException
+import javax.inject.Inject
 
-class HomeRepositoryImpl(
+class HomeRepositoryImpl @Inject constructor(
     private val api: HomeApiService
 ) : HomeIRepository {
 
