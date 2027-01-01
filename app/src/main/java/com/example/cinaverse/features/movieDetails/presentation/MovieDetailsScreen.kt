@@ -1,10 +1,12 @@
 package com.example.cinaverse.features.movieDetails.presentation
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,10 +17,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.style.Style
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
@@ -37,7 +40,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.DeviceFontFamilyName
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -48,8 +56,40 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.cinaverse.features.home.presentation.componenets.MovieImage
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.cinaverse.core.ui.SectionState
+import com.example.cinaverse.core.ui.ShimmerBox
+import com.example.cinaverse.core.ui.components.MovieImage
+import com.example.cinaverse.core.ui.components.MoviePosterCard
+import com.example.cinaverse.core.ui.components.PosterRowSkeleton
+import com.example.cinaverse.core.ui.components.SectionError
+import com.example.cinaverse.core.ui.components.SectionHeader
+import com.example.cinaverse.core.ui.rememberShimmerProgress
+import com.example.cinaverse.features.home.domain.model.Movie
+import com.example.cinaverse.features.home.presentation.componenets.posterUrl
+import com.example.cinaverse.features.home.presentation.componenets.rating
+import com.example.cinaverse.features.home.presentation.componenets.year
+import com.example.cinaverse.features.movieDetails.domain.model.CastMember
+import com.example.cinaverse.features.movieDetails.domain.model.MovieDetails
+import com.example.cinaverse.features.movieDetails.domain.model.MovieVideo
+import com.example.cinaverse.features.movieDetails.presentation.components.CastRow
+import com.example.cinaverse.features.movieDetails.presentation.components.CastRowSkeleton
+import com.example.cinaverse.features.movieDetails.presentation.components.DetailsActions
 import com.example.cinaverse.features.movieDetails.presentation.components.MovieStatsBar
+import com.example.cinaverse.features.movieDetails.presentation.components.OverviewSection
+import com.example.cinaverse.features.movieDetails.presentation.components.VideoRow
+import com.example.cinaverse.features.movieDetails.presentation.components.VideoRowSkeleton
+import com.example.cinaverse.features.movieDetails.presentation.components.backdropUrl
+import com.example.cinaverse.features.movieDetails.presentation.components.languageCode
+import com.example.cinaverse.features.movieDetails.presentation.components.languageName
+import com.example.cinaverse.features.movieDetails.presentation.components.posterUrl
+import com.example.cinaverse.features.movieDetails.presentation.components.ratingText
+import com.example.cinaverse.features.movieDetails.presentation.components.releaseDay
+import com.example.cinaverse.features.movieDetails.presentation.components.releaseYear
+import com.example.cinaverse.features.movieDetails.presentation.components.runtimeText
+import com.example.cinaverse.features.movieDetails.presentation.components.votesText
+import com.example.cinaverse.features.movieDetails.presentation.components.youtubeUrl
 import com.example.cinaverse.ui.theme.CineBlack
 import com.example.cinaverse.ui.theme.CineRed
 import com.example.cinaverse.ui.theme.CineTextSecondary
@@ -57,6 +97,12 @@ import com.example.cinaverse.ui.theme.CineWhite
 
 private val BackdropHeight = 350.dp
 private val PosterTop = 320.dp
+private val PosterCardWidth = 112.dp
+private val PosterCardHeight = 168.dp
+
+private val ScreenPadding = 24.dp
+private val SidePadding = Modifier.padding(horizontal = ScreenPadding)
+private val RowPadding = PaddingValues(horizontal = ScreenPadding)
 
 private val CondensedFont = FontFamily(
     Font(DeviceFontFamilyName("sans-serif-condensed"), weight = FontWeight.Bold)
@@ -65,53 +111,246 @@ private val CondensedFont = FontFamily(
 @Composable
 fun MovieDetailsScreen(
     modifier: Modifier = Modifier,
-    title: String = "The Last Meridian",
-    tagline: String = "Every horizon has a last light.",
-    backdropUrl: String? = null,
-    posterUrl: String? = null,
-    onBackClick: () -> Unit = {}
+    onBackClick: () -> Unit = {},
+    onMovieClick: (Int) -> Unit = {},
+    viewModel: MovieDetailsViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
+
+    MovieDetailsContent(
+        uiState = uiState,
+        onBackClick = onBackClick,
+        onMovieClick = onMovieClick,
+        onVideoClick = { video ->
+            runCatching { uriHandler.openUri(video.youtubeUrl) }.onFailure {
+                Toast.makeText(context, "No app can open this video", Toast.LENGTH_SHORT).show()
+            }
+        },
+        onRetryMovie = { viewModel.loadMovieDetails() },
+        onRetryCast = { viewModel.loadCast() },
+        onRetryVideos = { viewModel.loadTrailers() },
+        onRetrySimilar = { viewModel.loadSimilarMovies() },
+        onRetryRecommendation = { viewModel.loadRecommendation() },
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun MovieDetailsContent(
+    uiState: MovieDetailsUiState,
+    onBackClick: () -> Unit,
+    onMovieClick: (Int) -> Unit,
+    onVideoClick: (MovieVideo) -> Unit,
+    onRetryMovie: () -> Unit,
+    onRetryCast: () -> Unit,
+    onRetryVideos: () -> Unit,
+    onRetrySimilar: () -> Unit,
+    onRetryRecommendation: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     var isFavorite by rememberSaveable { mutableStateOf(false) }
+    var isInWatchlist by rememberSaveable { mutableStateOf(false) }
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(CineBlack)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .navigationBarsPadding()
-        ) {
-            // The poster row overlaps the bottom of the backdrop.
-            Box {
-                Backdrop(imageUrl = backdropUrl)
-                MovieHeader(
-                    title = title,
-                    tagline = tagline,
-                    posterUrl = posterUrl,
-                    modifier = Modifier.padding(top = PosterTop, start = 24.dp, end = 24.dp)
+        when (val movie = uiState.movie) {
+            SectionState.Loading -> DetailsSkeleton()
+
+            is SectionState.Error -> SectionError(
+                message = movie.message,
+                onRetry = onRetryMovie,
+                modifier = SidePadding.align(Alignment.Center)
+            )
+
+            is SectionState.Success -> Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .padding(bottom = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp)
+            ) {
+                val trailer = (uiState.videoTrailers as? SectionState.Success)?.data?.firstOrNull()
+
+                MovieSummary(movie = movie.data)
+                DetailsActions(
+                    isTrailerAvailable = trailer != null,
+                    isInWatchlist = isInWatchlist,
+                    onWatchTrailerClick = { trailer?.let(onVideoClick) },
+                    onWatchlistClick = { isInWatchlist = !isInWatchlist },
+                    modifier = SidePadding
+                )
+                if (movie.data.overview.isNotBlank()) {
+                    OverviewSection(overview = movie.data.overview, modifier = SidePadding)
+                }
+                DetailsSection(
+                    title = "Cast",
+                    state = uiState.cast,
+                    onRetry = onRetryCast,
+                    onSeeAllClick = {},
+                    skeleton = { CastRowSkeleton(contentPadding = RowPadding) }
+                ) { cast ->
+                    CastRow(cast = cast, contentPadding = RowPadding)
+                }
+                DetailsSection(
+                    title = "Videos & Trailers",
+                    state = uiState.videoTrailers,
+                    onRetry = onRetryVideos,
+                    skeleton = { VideoRowSkeleton(contentPadding = RowPadding) }
+                ) { videos ->
+                    VideoRow(
+                        videos = videos,
+                        onVideoClick = onVideoClick,
+                        contentPadding = RowPadding
+                    )
+                }
+                MoviesSection(
+                    title = "Similar Movies",
+                    state = uiState.similar,
+                    onRetry = onRetrySimilar,
+                    onMovieClick = onMovieClick
+                )
+                MoviesSection(
+                    title = "Recommended For You",
+                    state = uiState.recommendation,
+                    onRetry = onRetryRecommendation,
+                    onMovieClick = onMovieClick
                 )
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
-            MovieStatsBar(
-                rating = "8.4",
-                votes = "12.4K votes",
-                runtime = "2h 28m",
-                releaseDay = "Mar 13",
-                releaseYear = "2026",
-                languageCode = "EN",
-                languageName = "English",
-                modifier = Modifier.padding(horizontal = 24.dp)
-            )
         }
 
         DetailsTopBar(
             isFavorite = isFavorite,
             onBackClick = onBackClick,
             onFavoriteClick = { isFavorite = !isFavorite }
+        )
+    }
+}
+
+/** Backdrop, poster, title and stats. */
+@Composable
+private fun MovieSummary(movie: MovieDetails) {
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        // The poster row overlaps the bottom of the backdrop.
+        Box {
+            Backdrop(imageUrl = movie.backdropUrl)
+            MovieHeader(
+                title = movie.title,
+                tagline = movie.tagline,
+                posterUrl = movie.posterUrl,
+                modifier = SidePadding.padding(top = PosterTop)
+            )
+        }
+        MovieStatsBar(
+            rating = movie.ratingText,
+            votes = movie.votesText,
+            runtime = movie.runtimeText,
+            releaseDay = movie.releaseDay,
+            releaseYear = movie.releaseYear,
+            languageCode = movie.languageCode,
+            languageName = movie.languageName,
+            modifier = SidePadding
+        )
+    }
+}
+
+/** Renders a titled section as a skeleton, an error with retry, or its items (hidden if empty). */
+@Composable
+private fun <T> DetailsSection(
+    title: String,
+    state: SectionState<List<T>>,
+    onRetry: () -> Unit,
+    skeleton: @Composable () -> Unit,
+    onSeeAllClick: (() -> Unit)? = null,
+    content: @Composable (List<T>) -> Unit
+) {
+    if (state is SectionState.Success && state.data.isEmpty()) return
+
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        SectionHeader(title = title, onSeeAllClick = onSeeAllClick, modifier = SidePadding)
+        when (state) {
+            SectionState.Loading -> skeleton()
+            is SectionState.Success -> content(state.data)
+            is SectionState.Error -> SectionError(
+                message = state.message,
+                onRetry = onRetry,
+                modifier = SidePadding
+            )
+        }
+    }
+}
+
+@Composable
+private fun MoviesSection(
+    title: String,
+    state: SectionState<List<Movie>>,
+    onRetry: () -> Unit,
+    onMovieClick: (Int) -> Unit
+) {
+    DetailsSection(
+        title = title,
+        state = state,
+        onRetry = onRetry,
+        skeleton = {
+            PosterRowSkeleton(
+                contentPadding = RowPadding,
+                posterWidth = PosterCardWidth,
+                posterHeight = PosterCardHeight
+            )
+        }
+    ) { movies ->
+        LazyRow(
+            contentPadding = RowPadding,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(movies, key = { it.id }) { movie ->
+                MoviePosterCard(
+                    title = movie.title,
+                    rating = movie.rating,
+                    year = movie.year,
+                    genre = "", // the design shows only the year here
+                    imageUrl = movie.posterUrl,
+                    onClick = { onMovieClick(movie.id) },
+                    posterWidth = PosterCardWidth,
+                    posterHeight = PosterCardHeight
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailsSkeleton() {
+    val progress = rememberShimmerProgress()
+    Column(
+        modifier = Modifier.semantics { contentDescription = "Loading" },
+        verticalArrangement = Arrangement.spacedBy(24.dp)
+    ) {
+        ShimmerBox(
+            progress,
+            Modifier
+                .fillMaxWidth()
+                .height(BackdropHeight),
+            RectangleShape
+        )
+        Row(modifier = SidePadding, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            ShimmerBox(progress, Modifier.size(115.dp, 172.dp), RoundedCornerShape(14.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ShimmerBox(progress, Modifier.size(180.dp, 28.dp))
+                ShimmerBox(progress, Modifier.size(140.dp, 14.dp))
+            }
+        }
+        ShimmerBox(
+            progress,
+            SidePadding
+                .fillMaxWidth()
+                .height(60.dp),
+            RoundedCornerShape(14.dp)
         )
     }
 }
@@ -281,8 +520,87 @@ private fun Poster(title: String, imageUrl: String?, modifier: Modifier = Modifi
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF000000)
+private val previewMovies = listOf("Northern Hollow", "Glasshouse", "Velvet Static")
+    .mapIndexed { index, title ->
+        Movie(
+            id = index,
+            title = title,
+            originalTitle = title,
+            originalLanguage = "en",
+            overview = "",
+            posterPath = null,
+            backdropPath = null,
+            releaseDate = "2026-01-15",
+            genreIds = emptyList(),
+            popularity = 0.0,
+            voteAverage = 7.9,
+            voteCount = 100,
+            adult = false,
+            video = false,
+            mediaType = null
+        )
+    }
+
+private val previewState = MovieDetailsUiState(
+    movie = SectionState.Success(
+        MovieDetails(
+            id = 1,
+            title = "The Last Meridian",
+            tagline = "Every horizon has a last light.",
+            overview = "Twelve years after Earth lost contact with its last deep-space colony, " +
+                "pilot Elena Voss volunteers for a one-way mission to the edge of the known " +
+                "system, where a signal has started repeating her own name.",
+            posterPath = null,
+            backdropPath = null,
+            releaseDate = "2026-03-13",
+            runtimeMinutes = 148,
+            genres = listOf("Science Fiction"),
+            originalLanguage = "en",
+            voteAverage = 8.4,
+            voteCount = 12400
+        )
+    ),
+    cast = SectionState.Success(
+        listOf(
+            CastMember("1", "Maya Okafor", "Cmdr. Elena Voss", null),
+            CastMember("2", "Julian Reyes", "Theo Marsh", null),
+            CastMember("3", "Ingrid Halvorsen", "Dr. Sana Ilves", null),
+            CastMember("4", "Dev Raman", "Kit", null)
+        )
+    ),
+    videoTrailers = SectionState.Success(
+        listOf(
+            MovieVideo("1", "Official Trailer", "", "YouTube", "Trailer", 1080, true, "", "en", "US"),
+            MovieVideo("2", "Signal — Teaser", "", "YouTube", "Teaser", 1080, true, "", "en", "US")
+        )
+    ),
+    similar = SectionState.Success(previewMovies),
+    recommendation = SectionState.Success(previewMovies)
+)
+
+@Composable
+private fun DetailsPreview(uiState: MovieDetailsUiState) {
+    MovieDetailsContent(
+        uiState = uiState,
+        onBackClick = {},
+        onMovieClick = {},
+        onVideoClick = {},
+        onRetryMovie = {},
+        onRetryCast = {},
+        onRetryVideos = {},
+        onRetrySimilar = {},
+        onRetryRecommendation = {}
+    )
+}
+
+@Preview(name = "Loaded", showBackground = true, backgroundColor = 0xFF000000, heightDp = 1700)
 @Composable
 private fun MovieDetailsScreenPreview() {
-    MovieDetailsScreen()
+    DetailsPreview(previewState)
+}
+
+@Preview(name = "Loading", showBackground = true, backgroundColor = 0xFF000000)
+@Composable
+private fun MovieDetailsScreenLoadingPreview() {
+    DetailsPreview(MovieDetailsUiState())
 }

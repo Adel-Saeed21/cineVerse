@@ -1,4 +1,4 @@
-package com.example.cinaverse.features.home.presentation.componenets
+package com.example.cinaverse.core.ui.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,8 +18,8 @@ import com.example.cinaverse.ui.theme.CineWhite
 @Composable
 fun SectionHeader(
     title: String,
-    onSeeAllClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onSeeAllClick: (() -> Unit)? = null
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -32,13 +32,15 @@ fun SectionHeader(
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold
         )
-        Text(
-            text = "See all",
-            color = Color(0xFFA0A0A0),
-            fontSize = 13.sp,
-            modifier = Modifier
-                .clickable(onClick = onSeeAllClick)
-                .padding(4.dp)
-        )
+        if (onSeeAllClick != null) {
+            Text(
+                text = "See all",
+                color = Color(0xFFA0A0A0),
+                fontSize = 13.sp,
+                modifier = Modifier
+                    .clickable(onClick = onSeeAllClick)
+                    .padding(4.dp)
+            )
+        }
     }
 }

@@ -21,8 +21,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.cinaverse.core.ui.ShimmerBox
 import com.example.cinaverse.core.ui.rememberShimmerProgress
@@ -41,32 +39,6 @@ fun TopTrendCardSkeleton(modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .height(400.dp)
     )
-}
-
-@Composable
-fun PosterRowSkeleton(
-    contentPadding: PaddingValues,
-    modifier: Modifier = Modifier,
-    spacing: Dp = 12.dp,
-    itemStartPadding: Dp = 0.dp
-) {
-    val progress = rememberShimmerProgress()
-    LazyRow(
-        modifier = modifier.then(LoadingSemantics),
-        contentPadding = contentPadding,
-        horizontalArrangement = Arrangement.spacedBy(spacing),
-        userScrollEnabled = false
-    ) {
-        items(5) {
-            Column(modifier = Modifier.padding(start = itemStartPadding)) {
-                ShimmerBox(progress, Modifier.size(130.dp, 190.dp), RoundedCornerShape(14.dp))
-                Spacer(modifier = Modifier.height(12.dp))
-                ShimmerBox(progress, Modifier.size(100.dp, 14.dp))
-                Spacer(modifier = Modifier.height(8.dp))
-                ShimmerBox(progress, Modifier.size(70.dp, 12.dp))
-            }
-        }
-    }
 }
 
 @Composable
@@ -122,10 +94,4 @@ private fun TopRatedRowSkeleton(progress: State<Float>) {
         }
         ShimmerBox(progress, Modifier.size(44.dp, 48.dp), RoundedCornerShape(10.dp))
     }
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFF000000)
-@Composable
-private fun PosterRowSkeletonPreview() {
-    PosterRowSkeleton(contentPadding = PaddingValues(16.dp))
 }

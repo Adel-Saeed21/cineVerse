@@ -1,10 +1,10 @@
 package com.example.cinaverse.features.home.data.repository
 
+import com.example.cinaverse.core.networking.safeCall
 import com.example.cinaverse.features.home.data.datasource.remote.HomeApiService
 import com.example.cinaverse.features.home.data.mapper.toDomain
 import com.example.cinaverse.features.home.domain.enums.TimeWindow
 import com.example.cinaverse.features.home.domain.repository.HomeIRepository
-import kotlin.coroutines.cancellation.CancellationException
 import javax.inject.Inject
 
 class HomeRepositoryImpl @Inject constructor(
@@ -25,13 +25,4 @@ class HomeRepositoryImpl @Inject constructor(
 
     override suspend fun getNowPlayingMovies(page: Int) =
         safeCall { api.getNowPlayingMovies(page).results.toDomain() }
-
-    private suspend fun <T> safeCall(block: suspend () -> T): Result<T> =
-        try {
-            Result.success(block())
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
 }

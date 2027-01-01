@@ -1,16 +1,23 @@
 package com.example.cinaverse.core.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.example.cinaverse.features.home.presentation.HomeScreen
+import com.example.cinaverse.features.movieDetails.presentation.MovieDetailsScreen
+import com.example.cinaverse.features.movieDetails.presentation.MovieDetailsViewModel
 import com.example.cinaverse.features.splash.presentation.SplashScreen
 import com.example.cinaverse.features.welcome.presentation.WelcomeScreen
 
 @Composable
 fun CinaVerseNavHost(
-    navController: NavHostController
+    navController: NavHostController,
+    appStartViewModel: AppStartViewModel = hiltViewModel()
 ) {
     NavHost(
         navController = navController,
@@ -19,7 +26,7 @@ fun CinaVerseNavHost(
         composable(Screen.Splash.route) {
             SplashScreen(
                 onSplashFinished = {
-                    navController.navigate(Screen.Welcome.route) {
+                    navController.navigate(appStartViewModel.screenAfterSplash.route) {
                         popUpTo(Screen.Splash.route) {
                             inclusive = true
                         }
@@ -30,7 +37,8 @@ fun CinaVerseNavHost(
 
         composable(Screen.Welcome.route) {
             WelcomeScreen(
-                onGetStartedClick = {
+                onGetStartedClick = dropUnlessResumed {
+                    appStartViewModel.onWelcomeCompleted()
                     navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.Welcome.route) {
                             inclusive = true
@@ -41,7 +49,22 @@ fun CinaVerseNavHost(
         }
 
         composable(Screen.Home.route) {
-            HomeScreen()
+            HomeScreen(
+                onMovieClick = { navController.navigate(Screen.MovieDetails.createRoute(it)) }
+            )
+        }
+
+        composable(
+            route = Screen.MovieDetails.route,
+            arguments = listOf(
+                navArgument(MovieDetailsViewModel.MOVIE_ID_ARG) { type = NavType.IntType }
+            )
+        ) {
+            MovieDetailsScreen(
+                // Ignores a second quick tap, which would also close the screen underneath.
+                onBackClick = dropUnlessResumed { navController.popBackStack() },
+                onMovieClick = { navController.navigate(Screen.MovieDetails.createRoute(it)) }
+            )
         }
     }
 }

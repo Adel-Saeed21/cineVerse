@@ -8,6 +8,7 @@ object ApiConstants {
     // Images
     const val POSTER_BASE_URL = "https://image.tmdb.org/t/p/w342"
     const val BACKDROP_BASE_URL = "https://image.tmdb.org/t/p/w780"
+    const val PROFILE_BASE_URL = "https://image.tmdb.org/t/p/w185"
 
     // Search
     const val SEARCH_MOVIE = "search/movie"
@@ -28,4 +29,8 @@ object ApiConstants {
     // Discover Movies
     const val DISCOVER_MOVIES = "discover/movie"
 
+    const val SIMILAR_MOVIES = "movie/{movie_id}/similar"
+    const val RECOMMENDATION="movie/{movie_id}/recommendations"
+    const val VIDEO_TRAILER="movie/{movie_id}/videos"
+    const val MOVIE_CREDITS = "movie/{movie_id}/credits"
 }

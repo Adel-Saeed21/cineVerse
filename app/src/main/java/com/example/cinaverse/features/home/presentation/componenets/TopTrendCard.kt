@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.cinaverse.core.ui.components.MovieImage
 import com.example.cinaverse.R
 import com.example.cinaverse.ui.theme.CineRed
 import com.example.cinaverse.ui.theme.CineWhite

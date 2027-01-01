@@ -1,4 +1,4 @@
-package com.example.cinaverse.features.home.presentation.componenets
+package com.example.cinaverse.core.ui.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
