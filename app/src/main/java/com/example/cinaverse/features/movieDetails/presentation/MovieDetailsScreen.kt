@@ -9,14 +9,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -152,6 +156,8 @@ private fun MovieDetailsContent(
 ) {
     var isFavorite by rememberSaveable { mutableStateOf(false) }
     var isInWatchlist by rememberSaveable { mutableStateOf(false) }
+    val navigationBarHeight =
+        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Box(
         modifier = modifier
@@ -167,28 +173,30 @@ private fun MovieDetailsContent(
                 modifier = SidePadding.align(Alignment.Center)
             )
 
-            is SectionState.Success -> Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .navigationBarsPadding()
-                    .padding(bottom = 32.dp),
+            // Lazy, so sections below the fold are not all built in the frame the movie arrives.
+            is SectionState.Success -> LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 32.dp + navigationBarHeight),
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                val trailer = (uiState.videoTrailers as? SectionState.Success)?.data?.firstOrNull()
-
-                MovieSummary(movie = movie.data)
-                DetailsActions(
-                    isTrailerAvailable = trailer != null,
-                    isInWatchlist = isInWatchlist,
-                    onWatchTrailerClick = { trailer?.let(onVideoClick) },
-                    onWatchlistClick = { isInWatchlist = !isInWatchlist },
-                    modifier = SidePadding
-                )
-                if (movie.data.overview.isNotBlank()) {
-                    OverviewSection(overview = movie.data.overview, modifier = SidePadding)
+                item(key = "summary") { MovieSummary(movie = movie.data) }
+                item(key = "actions") {
+                    val trailer =
+                        (uiState.videoTrailers as? SectionState.Success)?.data?.firstOrNull()
+                    DetailsActions(
+                        isTrailerAvailable = trailer != null,
+                        isInWatchlist = isInWatchlist,
+                        onWatchTrailerClick = { trailer?.let(onVideoClick) },
+                        onWatchlistClick = { isInWatchlist = !isInWatchlist },
+                        modifier = SidePadding
+                    )
                 }
-                DetailsSection(
+                if (movie.data.overview.isNotBlank()) {
+                    item(key = "overview") {
+                        OverviewSection(overview = movie.data.overview, modifier = SidePadding)
+                    }
+                }
+                detailsSection(
                     title = "Cast",
                     state = uiState.cast,
                     onRetry = onRetryCast,
@@ -197,7 +205,7 @@ private fun MovieDetailsContent(
                 ) { cast ->
                     CastRow(cast = cast, contentPadding = RowPadding)
                 }
-                DetailsSection(
+                detailsSection(
                     title = "Videos & Trailers",
                     state = uiState.videoTrailers,
                     onRetry = onRetryVideos,
@@ -209,13 +217,13 @@ private fun MovieDetailsContent(
                         contentPadding = RowPadding
                     )
                 }
-                MoviesSection(
+                moviesSection(
                     title = "Similar Movies",
                     state = uiState.similar,
                     onRetry = onRetrySimilar,
                     onMovieClick = onMovieClick
                 )
-                MoviesSection(
+                moviesSection(
                     title = "Recommended For You",
                     state = uiState.recommendation,
                     onRetry = onRetryRecommendation,
@@ -260,8 +268,7 @@ private fun MovieSummary(movie: MovieDetails) {
 }
 
 /** Renders a titled section as a skeleton, an error with retry, or its items (hidden if empty). */
-@Composable
-private fun <T> DetailsSection(
+private fun <T> LazyListScope.detailsSection(
     title: String,
     state: SectionState<List<T>>,
     onRetry: () -> Unit,
@@ -271,28 +278,29 @@ private fun <T> DetailsSection(
 ) {
     if (state is SectionState.Success && state.data.isEmpty()) return
 
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        SectionHeader(title = title, onSeeAllClick = onSeeAllClick, modifier = SidePadding)
-        when (state) {
-            SectionState.Loading -> skeleton()
-            is SectionState.Success -> content(state.data)
-            is SectionState.Error -> SectionError(
-                message = state.message,
-                onRetry = onRetry,
-                modifier = SidePadding
-            )
+    item(key = title) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            SectionHeader(title = title, onSeeAllClick = onSeeAllClick, modifier = SidePadding)
+            when (state) {
+                SectionState.Loading -> skeleton()
+                is SectionState.Success -> content(state.data)
+                is SectionState.Error -> SectionError(
+                    message = state.message,
+                    onRetry = onRetry,
+                    modifier = SidePadding
+                )
+            }
         }
     }
 }
 
-@Composable
-private fun MoviesSection(
+private fun LazyListScope.moviesSection(
     title: String,
     state: SectionState<List<Movie>>,
     onRetry: () -> Unit,
     onMovieClick: (Int) -> Unit
 ) {
-    DetailsSection(
+    detailsSection(
         title = title,
         state = state,
         onRetry = onRetry,
@@ -324,25 +332,42 @@ private fun MoviesSection(
     }
 }
 
+// Mirrors the loaded layout so the content does not jump when it replaces the skeleton.
 @Composable
 private fun DetailsSkeleton() {
     val progress = rememberShimmerProgress()
     Column(
-        modifier = Modifier.semantics { contentDescription = "Loading" },
+        modifier = Modifier
+            .fillMaxSize()
+            // Lets the skeleton run past the bottom of short screens instead of being squeezed.
+            .verticalScroll(rememberScrollState(), enabled = false)
+            .semantics { contentDescription = "Loading" },
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        ShimmerBox(
-            progress,
-            Modifier
-                .fillMaxWidth()
-                .height(BackdropHeight),
-            RectangleShape
-        )
-        Row(modifier = SidePadding, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            ShimmerBox(progress, Modifier.size(115.dp, 172.dp), RoundedCornerShape(14.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                ShimmerBox(progress, Modifier.size(180.dp, 28.dp))
-                ShimmerBox(progress, Modifier.size(140.dp, 14.dp))
+        Box {
+            ShimmerBox(
+                progress,
+                Modifier
+                    .fillMaxWidth()
+                    .height(BackdropHeight),
+                RectangleShape
+            )
+            // Same fade as the real backdrop, so the poster stands out where they overlap.
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(Brush.verticalGradient(0.4f to Color.Transparent, 0.65f to CineBlack))
+            )
+            Row(
+                modifier = SidePadding.padding(top = PosterTop),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                ShimmerBox(progress, Modifier.size(115.dp, 172.dp), RoundedCornerShape(14.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ShimmerBox(progress, Modifier.size(180.dp, 28.dp))
+                    ShimmerBox(progress, Modifier.size(140.dp, 14.dp))
+                }
             }
         }
         ShimmerBox(
@@ -352,6 +377,24 @@ private fun DetailsSkeleton() {
                 .height(60.dp),
             RoundedCornerShape(14.dp)
         )
+        Row(modifier = SidePadding, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            repeat(2) {
+                ShimmerBox(
+                    progress,
+                    Modifier
+                        .weight(1f)
+                        .height(50.dp),
+                    RoundedCornerShape(12.dp)
+                )
+            }
+        }
+        Column(modifier = SidePadding, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            ShimmerBox(progress, Modifier.size(110.dp, 20.dp))
+            ShimmerBox(progress, Modifier.fillMaxWidth().height(14.dp))
+            ShimmerBox(progress, Modifier.fillMaxWidth().height(14.dp))
+            ShimmerBox(progress, Modifier.fillMaxWidth(0.6f).height(14.dp))
+        }
+        CastRowSkeleton(contentPadding = RowPadding)
     }
 }
 

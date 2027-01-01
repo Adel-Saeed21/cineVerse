@@ -5,7 +5,6 @@ import com.example.cinaverse.core.data.AppPreferences
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
-/** Decides which screen follows the splash. */
 @HiltViewModel
 class AppStartViewModel @Inject constructor(
     private val preferences: AppPreferences
