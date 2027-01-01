@@ -11,7 +11,7 @@ class AppStartViewModel @Inject constructor(
 ) : ViewModel() {
 
     val screenAfterSplash: Screen
-        get() = if (preferences.isWelcomeCompleted) Screen.Home else Screen.Welcome
+        get() = if (preferences.isWelcomeCompleted) Screen.Main else Screen.Welcome
 
     fun onWelcomeCompleted() {
         preferences.isWelcomeCompleted = true

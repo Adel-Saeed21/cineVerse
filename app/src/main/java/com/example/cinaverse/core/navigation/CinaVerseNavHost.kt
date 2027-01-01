@@ -8,7 +8,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.example.cinaverse.features.home.presentation.HomeScreen
+import com.example.cinaverse.features.main.presentation.MainScreen
 import com.example.cinaverse.features.movieDetails.presentation.MovieDetailsScreen
 import com.example.cinaverse.features.movieDetails.presentation.MovieDetailsViewModel
 import com.example.cinaverse.features.splash.presentation.SplashScreen
@@ -39,7 +39,7 @@ fun CinaVerseNavHost(
             WelcomeScreen(
                 onGetStartedClick = dropUnlessResumed {
                     appStartViewModel.onWelcomeCompleted()
-                    navController.navigate(Screen.Home.route) {
+                    navController.navigate(Screen.Main.route) {
                         popUpTo(Screen.Welcome.route) {
                             inclusive = true
                         }
@@ -48,8 +48,8 @@ fun CinaVerseNavHost(
             )
         }
 
-        composable(Screen.Home.route) {
-            HomeScreen(
+        composable(Screen.Main.route) {
+            MainScreen(
                 onMovieClick = { navController.navigate(Screen.MovieDetails.createRoute(it)) }
             )
         }
