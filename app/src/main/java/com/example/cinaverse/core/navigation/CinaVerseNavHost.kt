@@ -8,6 +8,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.example.cinaverse.features.favorites.presentation.FavoritesScreen
 import com.example.cinaverse.features.main.presentation.MainScreen
 import com.example.cinaverse.features.movieDetails.presentation.MovieDetailsScreen
 import com.example.cinaverse.features.movieDetails.presentation.MovieDetailsViewModel
@@ -50,6 +51,16 @@ fun CinaVerseNavHost(
 
         composable(Screen.Main.route) {
             MainScreen(
+                onMovieClick = { navController.navigate(Screen.MovieDetails.createRoute(it)) },
+                onFavoriteClick = dropUnlessResumed {
+                    navController.navigate(Screen.Favorites.route)
+                }
+            )
+        }
+
+        composable(Screen.Favorites.route) {
+            FavoritesScreen(
+                onBackClick = dropUnlessResumed { navController.popBackStack() },
                 onMovieClick = { navController.navigate(Screen.MovieDetails.createRoute(it)) }
             )
         }

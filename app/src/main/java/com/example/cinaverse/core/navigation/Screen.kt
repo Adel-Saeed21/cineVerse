@@ -13,6 +13,8 @@ sealed class Screen(val route: String) {
     data object Search : Screen("search")
     data object Watchlist : Screen("watchlist")
 
+    data object Favorites : Screen("favorites")
+
     data object MovieDetails : Screen("movie_details/{${MovieDetailsViewModel.MOVIE_ID_ARG}}") {
         fun createRoute(movieId: Int) = "movie_details/$movieId"
     }

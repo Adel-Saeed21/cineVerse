@@ -21,7 +21,7 @@ fun <S, T> ViewModel.loadSection(
     state.update { it.reduce(result) }
 }
 
-private fun Throwable.toUserMessage(): String = when (this) {
+fun Throwable.toUserMessage(): String = when (this) {
     is IOException -> "Check your internet connection and try again"
     else -> "Something went wrong"
 }
