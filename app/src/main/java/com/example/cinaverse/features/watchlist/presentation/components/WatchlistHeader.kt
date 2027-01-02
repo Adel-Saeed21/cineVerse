@@ -20,8 +20,9 @@ import com.example.cinaverse.ui.theme.CineRed
 import com.example.cinaverse.ui.theme.CineTextHint
 import com.example.cinaverse.ui.theme.CineWhite
 
+/** [movieCount] is null while the saved list is still being read. */
 @Composable
-fun WatchlistHeader(movieCount: Int, modifier: Modifier = Modifier) {
+fun WatchlistHeader(movieCount: Int?, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -39,13 +40,17 @@ fun WatchlistHeader(movieCount: Int, modifier: Modifier = Modifier) {
                 fontWeight = FontWeight.Black
             )
             Text(
-                text = "$movieCount ${if (movieCount == 1) "movie" else "movies"} · saved on this device",
+                text = when (movieCount) {
+                    null -> ""
+                    1 -> "1 movie · saved on this device"
+                    else -> "$movieCount movies · saved on this device"
+                },
                 color = CineTextHint,
                 fontSize = 13.sp
             )
         }
 
-        if (movieCount > 0) {
+        if (movieCount != null && movieCount > 0) {
             Text(
                 text = movieCount.toString(),
                 color = CineWhite,

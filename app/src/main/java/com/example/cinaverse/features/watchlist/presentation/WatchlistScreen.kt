@@ -2,7 +2,6 @@ package com.example.cinaverse.features.watchlist.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,34 +11,52 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.cinaverse.core.ui.components.SavedMovieCard
+import com.example.cinaverse.features.watchlist.presentation.components.EmptyWatchlist
 import com.example.cinaverse.features.watchlist.presentation.components.WatchlistHeader
-import com.example.cinaverse.features.watchlist.presentation.components.WatchlistMovieCard
 import com.example.cinaverse.ui.theme.CineBlack
-import com.example.cinaverse.ui.theme.CineRed
-import com.example.cinaverse.ui.theme.CineTextSecondary
-import com.example.cinaverse.ui.theme.CineWhite
 
 private val ScreenPadding = 24.dp
 private const val COLUMN_COUNT = 3
 
 @Composable
 fun WatchlistScreen(
+    onMovieClick: (Int) -> Unit,
+    onExploreClick: () -> Unit,
+    onTrendingClick: () -> Unit,
     modifier: Modifier = Modifier,
-    movies: List<WatchlistItem> = emptyList(),
-    onMovieClick: (Int) -> Unit = {},
-    onRemoveClick: (Int) -> Unit = {}
+    viewModel: WatchlistViewModel = hiltViewModel()
+) {
+    val movies by viewModel.movies.collectAsStateWithLifecycle()
+
+    WatchlistContent(
+        movies = movies,
+        onMovieClick = onMovieClick,
+        onExploreClick = onExploreClick,
+        onTrendingClick = onTrendingClick,
+        onRemoveClick = viewModel::onRemoveClick,
+        modifier = modifier
+    )
+}
+
+/** [movies] is null while the saved list is still being read. */
+@Composable
+private fun WatchlistContent(
+    movies: List<WatchlistItem>?,
+    onMovieClick: (Int) -> Unit,
+    onExploreClick: () -> Unit,
+    onTrendingClick: () -> Unit,
+    onRemoveClick: (Int) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
@@ -48,7 +65,7 @@ fun WatchlistScreen(
             .statusBarsPadding()
     ) {
         WatchlistHeader(
-            movieCount = movies.size,
+            movieCount = movies?.size,
             modifier = Modifier.padding(
                 start = ScreenPadding,
                 top = 16.dp,
@@ -57,9 +74,15 @@ fun WatchlistScreen(
             )
         )
 
-        if (movies.isEmpty()) {
-            EmptyWatchlist()
-        } else {
+        if (movies != null && movies.isEmpty()) {
+            EmptyWatchlist(
+                onExploreClick = onExploreClick,
+                onTrendingClick = onTrendingClick,
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = ScreenPadding, vertical = 40.dp)
+            )
+        } else if (movies != null) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(COLUMN_COUNT),
                 modifier = Modifier.fillMaxSize(),
@@ -73,48 +96,18 @@ fun WatchlistScreen(
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 items(movies, key = { it.id }) { movie ->
-                    WatchlistMovieCard(
-                        item = movie,
+                    SavedMovieCard(
+                        title = movie.title,
+                        rating = movie.rating,
+                        year = movie.year,
+                        posterUrl = movie.posterUrl,
+                        removeDescription = "Remove ${movie.title} from watchlist",
                         onClick = { onMovieClick(movie.id) },
                         onRemoveClick = { onRemoveClick(movie.id) },
                         modifier = Modifier.animateItem()
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun EmptyWatchlist() {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(ScreenPadding),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Filled.BookmarkBorder,
-                contentDescription = null,
-                tint = CineRed,
-                modifier = Modifier.size(56.dp)
-            )
-            Text(
-                text = "Nothing saved yet",
-                color = CineWhite,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = "Movies you save will show up here.",
-                color = CineTextSecondary,
-                fontSize = 14.sp,
-                textAlign = TextAlign.Center
-            )
         }
     }
 }
@@ -128,14 +121,25 @@ private val previewMovies = listOf(
     WatchlistItem(6, "A Sparrow in Winter", 8.5, "2004", null)
 )
 
+@Composable
+private fun WatchlistPreview(movies: List<WatchlistItem>) {
+    WatchlistContent(
+        movies = movies,
+        onMovieClick = {},
+        onExploreClick = {},
+        onTrendingClick = {},
+        onRemoveClick = {}
+    )
+}
+
 @Preview(name = "Saved movies", widthDp = 360, heightDp = 740)
 @Composable
 private fun WatchlistScreenPreview() {
-    WatchlistScreen(movies = previewMovies)
+    WatchlistPreview(movies = previewMovies)
 }
 
 @Preview(name = "Empty", widthDp = 360, heightDp = 740)
 @Composable
 private fun WatchlistScreenEmptyPreview() {
-    WatchlistScreen()
+    WatchlistPreview(movies = emptyList())
 }
