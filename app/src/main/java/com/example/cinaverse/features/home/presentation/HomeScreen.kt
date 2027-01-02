@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
@@ -13,9 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -28,7 +26,6 @@ import com.example.cinaverse.core.ui.components.SectionHeader
 import com.example.cinaverse.core.ui.SectionState
 import com.example.cinaverse.features.home.domain.model.Movie
 import com.example.cinaverse.features.home.presentation.componenets.HomeHeader
-import com.example.cinaverse.features.home.presentation.componenets.SearchBar
 import com.example.cinaverse.features.home.presentation.componenets.TopRatedList
 import com.example.cinaverse.features.home.presentation.componenets.TopRatedListSkeleton
 import com.example.cinaverse.features.home.presentation.componenets.TopTrendCard
@@ -66,6 +63,7 @@ fun HomeScreen(
         uiState = uiState,
         onMovieClick = onMovieClick,
         onFavoriteClick = onFavoriteClick,
+        onBookmarkClick = viewModel::onBookmarkClick,
         onRetryTrending = { viewModel.loadTrending() },
         onRetryPopular = { viewModel.loadPopular() },
         onRetryTopRated = { viewModel.loadTopRated() },
@@ -80,6 +78,7 @@ private fun HomeContent(
     uiState: HomeUiState,
     onMovieClick: (Int) -> Unit,
     onFavoriteClick: () -> Unit,
+    onBookmarkClick: (Movie) -> Unit,
     onRetryTrending: () -> Unit,
     onRetryPopular: () -> Unit,
     onRetryTopRated: () -> Unit,
@@ -87,28 +86,24 @@ private fun HomeContent(
     onRetryNowPlaying: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var searchQuery by rememberSaveable { mutableStateOf("") }
-
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(CineBlack),
-        contentPadding = PaddingValues(top = 24.dp, bottom = 32.dp),
+            .background(CineBlack)
+            .statusBarsPadding(),
+        contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
         item {
             HomeHeader(modifier = SidePadding, onFavoriteClick = onFavoriteClick)
         }
 
-        item {
-            SearchBar(
-                query = searchQuery,
-                onQueryChange = { searchQuery = it },
-                modifier = SidePadding
-            )
-        }
-
-        featuredItem(state = uiState.trending, onMovieClick = onMovieClick)
+        featuredItem(
+            state = uiState.trending,
+            watchlistIds = uiState.watchlistIds,
+            onMovieClick = onMovieClick,
+            onBookmarkClick = onBookmarkClick
+        )
 
         movieSection(
             title = "Trending This Week",
@@ -170,7 +165,9 @@ private fun HomeContent(
 /** Highlights the #1 trending movie. Errors are reported by the trending section below it. */
 private fun LazyListScope.featuredItem(
     state: SectionState<List<Movie>>,
-    onMovieClick: (Int) -> Unit
+    watchlistIds: Set<Int>,
+    onMovieClick: (Int) -> Unit,
+    onBookmarkClick: (Movie) -> Unit
 ) {
     when (state) {
         SectionState.Loading -> item(key = "featured") {
@@ -186,7 +183,8 @@ private fun LazyListScope.featuredItem(
                     genres = movie.genresText(limit = 2),
                     imageUrl = movie.backdropUrl ?: movie.posterUrl,
                     onDetailsClick = { onMovieClick(movie.id) },
-                    onBookmarkClick = { },
+                    isInWatchlist = movie.id in watchlistIds,
+                    onBookmarkClick = { onBookmarkClick(movie) },
                     modifier = SidePadding
                 )
             }
@@ -305,6 +303,7 @@ private fun HomePreview(uiState: HomeUiState) {
         uiState = uiState,
         onMovieClick = {},
         onFavoriteClick = {},
+        onBookmarkClick = {},
         onRetryTrending = {},
         onRetryPopular = {},
         onRetryTopRated = {},

@@ -10,5 +10,6 @@ data class HomeUiState(
     val topRated: SectionState<List<Movie>> = SectionState.Loading,
     val upcoming: SectionState<List<Movie>> = SectionState.Loading,
     val nowPlaying: SectionState<List<Movie>> = SectionState.Loading,
-    val timeWindow: TimeWindow = TimeWindow.WEEK
+    val timeWindow: TimeWindow = TimeWindow.WEEK,
+    val watchlistIds: Set<Int> = emptySet()
 )

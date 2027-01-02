@@ -12,7 +12,7 @@ fun MovieDto.toDomain(): Movie {
         overview = overview,
         posterPath = posterPath,
         backdropPath = backdropPath,
-        releaseDate = releaseDate,
+        releaseDate = releaseDate.orEmpty(),
         genreIds = genreIds,
         popularity = popularity,
         voteAverage = voteAverage,

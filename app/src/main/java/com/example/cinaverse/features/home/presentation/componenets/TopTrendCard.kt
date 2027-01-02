@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -27,14 +29,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.cinaverse.core.ui.components.MovieImage
-import com.example.cinaverse.R
 import com.example.cinaverse.ui.theme.CineRed
 import com.example.cinaverse.ui.theme.CineWhite
 
@@ -46,6 +46,7 @@ fun TopTrendCard(
     year: String,
     genres: String,
     imageUrl: String?,
+    isInWatchlist: Boolean,
     onDetailsClick: () -> Unit,
     onBookmarkClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -89,6 +90,7 @@ fun TopTrendCard(
             Spacer(modifier = Modifier.height(16.dp))
 
             CardActions(
+                isInWatchlist = isInWatchlist,
                 onDetailsClick = onDetailsClick,
                 onBookmarkClick = onBookmarkClick
             )
@@ -176,6 +178,7 @@ private fun DotSeparator() {
 
 @Composable
 private fun CardActions(
+    isInWatchlist: Boolean,
     onDetailsClick: () -> Unit,
     onBookmarkClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -203,12 +206,13 @@ private fun CardActions(
             )
         }
 
-        BookmarkButton(onClick = onBookmarkClick)
+        BookmarkButton(isInWatchlist = isInWatchlist, onClick = onBookmarkClick)
     }
 }
 
 @Composable
 private fun BookmarkButton(
+    isInWatchlist: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -221,9 +225,9 @@ private fun BookmarkButton(
             .border(1.dp, Color(0xFF3A3A3A), shape)
     ) {
         Icon(
-            painter = painterResource(id = R.drawable.ic_bookmark_border),
-            contentDescription = "Save to watchlist",
-            tint = CineWhite
+            imageVector = if (isInWatchlist) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
+            contentDescription = if (isInWatchlist) "Remove from watchlist" else "Save to watchlist",
+            tint = if (isInWatchlist) CineRed else CineWhite
         )
     }
 }
@@ -239,6 +243,7 @@ private fun TopTrendCardPreview() {
         year = "2026",
         genres = "Sci-Fi, Drama",
         imageUrl = null,
+        isInWatchlist = false,
         onDetailsClick = {},
         onBookmarkClick = {},
         modifier = Modifier.padding(16.dp)

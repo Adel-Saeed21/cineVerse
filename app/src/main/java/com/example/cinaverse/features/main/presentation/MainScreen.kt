@@ -29,6 +29,7 @@ import com.example.cinaverse.ui.theme.CineBlack
 @Composable
 fun MainScreen(
     onMovieClick: (Int) -> Unit,
+    onFavoriteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val tabNavController = rememberNavController()
@@ -56,10 +57,23 @@ fun MainScreen(
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
         ) {
-            composable(Screen.Home.route) { HomeScreen(onMovieClick = onMovieClick) }
-            composable(Screen.Explore.route) { ExploreScreen() }
-            composable(Screen.Search.route) { SearchScreen() }
-            composable(Screen.Watchlist.route) { WatchlistScreen() }
+            composable(Screen.Home.route) {
+                HomeScreen(onMovieClick = onMovieClick, onFavoriteClick = onFavoriteClick)
+            }
+            composable(Screen.Explore.route) { ExploreScreen(onMovieClick = onMovieClick) }
+            composable(Screen.Search.route) {
+                SearchScreen(
+                    onMovieClick = onMovieClick,
+                    onWatchlistClick = { tabNavController.navigateToTab(Screen.Watchlist) }
+                )
+            }
+            composable(Screen.Watchlist.route) {
+                WatchlistScreen(
+                    onMovieClick = onMovieClick,
+                    onExploreClick = { tabNavController.navigateToTab(Screen.Explore) },
+                    onTrendingClick = { tabNavController.navigateToTab(Screen.Home) }
+                )
+            }
         }
     }
 }

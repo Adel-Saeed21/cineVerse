@@ -23,8 +23,9 @@ data class MovieDto(
     @SerializedName("backdrop_path")
     val backdropPath: String?,
 
+    // Search results leave it out for some movies.
     @SerializedName("release_date")
-    val releaseDate: String,
+    val releaseDate: String?,
 
     @SerializedName("genre_ids")
     val genreIds: List<Int>,
