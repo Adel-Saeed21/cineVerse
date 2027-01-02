@@ -36,9 +36,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,9 +47,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.DeviceFontFamilyName
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -98,6 +92,7 @@ import com.example.cinaverse.ui.theme.CineBlack
 import com.example.cinaverse.ui.theme.CineRed
 import com.example.cinaverse.ui.theme.CineTextSecondary
 import com.example.cinaverse.ui.theme.CineWhite
+import com.example.cinaverse.ui.theme.CondensedFont
 
 private val BackdropHeight = 350.dp
 private val PosterTop = 320.dp
@@ -107,10 +102,6 @@ private val PosterCardHeight = 168.dp
 private val ScreenPadding = 24.dp
 private val SidePadding = Modifier.padding(horizontal = ScreenPadding)
 private val RowPadding = PaddingValues(horizontal = ScreenPadding)
-
-private val CondensedFont = FontFamily(
-    Font(DeviceFontFamilyName("sans-serif-condensed"), weight = FontWeight.Bold)
-)
 
 @Composable
 fun MovieDetailsScreen(
@@ -132,6 +123,8 @@ fun MovieDetailsScreen(
                 Toast.makeText(context, "No app can open this video", Toast.LENGTH_SHORT).show()
             }
         },
+        onFavoriteClick = viewModel::onFavoriteClick,
+        onWatchlistClick = viewModel::onWatchlistClick,
         onRetryMovie = { viewModel.loadMovieDetails() },
         onRetryCast = { viewModel.loadCast() },
         onRetryVideos = { viewModel.loadTrailers() },
@@ -147,6 +140,8 @@ private fun MovieDetailsContent(
     onBackClick: () -> Unit,
     onMovieClick: (Int) -> Unit,
     onVideoClick: (MovieVideo) -> Unit,
+    onFavoriteClick: () -> Unit,
+    onWatchlistClick: () -> Unit,
     onRetryMovie: () -> Unit,
     onRetryCast: () -> Unit,
     onRetryVideos: () -> Unit,
@@ -154,8 +149,6 @@ private fun MovieDetailsContent(
     onRetryRecommendation: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var isFavorite by rememberSaveable { mutableStateOf(false) }
-    var isInWatchlist by rememberSaveable { mutableStateOf(false) }
     val navigationBarHeight =
         WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
@@ -185,9 +178,9 @@ private fun MovieDetailsContent(
                         (uiState.videoTrailers as? SectionState.Success)?.data?.firstOrNull()
                     DetailsActions(
                         isTrailerAvailable = trailer != null,
-                        isInWatchlist = isInWatchlist,
+                        isInWatchlist = uiState.isInWatchlist,
                         onWatchTrailerClick = { trailer?.let(onVideoClick) },
-                        onWatchlistClick = { isInWatchlist = !isInWatchlist },
+                        onWatchlistClick = onWatchlistClick,
                         modifier = SidePadding
                     )
                 }
@@ -233,9 +226,9 @@ private fun MovieDetailsContent(
         }
 
         DetailsTopBar(
-            isFavorite = isFavorite,
+            isFavorite = uiState.isFavorite,
             onBackClick = onBackClick,
-            onFavoriteClick = { isFavorite = !isFavorite }
+            onFavoriteClick = onFavoriteClick
         )
     }
 }
@@ -628,6 +621,8 @@ private fun DetailsPreview(uiState: MovieDetailsUiState) {
         onBackClick = {},
         onMovieClick = {},
         onVideoClick = {},
+        onFavoriteClick = {},
+        onWatchlistClick = {},
         onRetryMovie = {},
         onRetryCast = {},
         onRetryVideos = {},

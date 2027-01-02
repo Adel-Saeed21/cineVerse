@@ -11,5 +11,7 @@ data class MovieDetailsUiState(
     val cast: SectionState<List<CastMember>> = SectionState.Loading,
     val similar: SectionState<List<Movie>> = SectionState.Loading,
     val recommendation: SectionState<List<Movie>> = SectionState.Loading,
-    val videoTrailers: SectionState<List<MovieVideo>> = SectionState.Loading
+    val videoTrailers: SectionState<List<MovieVideo>> = SectionState.Loading,
+    val isFavorite: Boolean = false,
+    val isInWatchlist: Boolean = false
 )
